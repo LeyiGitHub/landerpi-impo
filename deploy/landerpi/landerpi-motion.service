@@ -1,0 +1,15 @@
+[Unit]
+Description=LanderPi bounded movement and factory grasp actions
+After=docker.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=/etc/landerpi-motion.env
+ExecStart=/usr/bin/docker exec -u ubuntu -w /home/ubuntu -e IMPO_CLIENT_UID MentorPi /bin/zsh -c 'source /home/ubuntu/.zshrc >/dev/null && exec python3 -B /home/ubuntu/shared/impo-landerpi/motion_worker.py'
+ExecStop=-/usr/bin/docker exec -u ubuntu MentorPi pkill -TERM -f "^python3 -B /home/ubuntu/shared/impo-landerpi/motion_worker[.]py$"
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

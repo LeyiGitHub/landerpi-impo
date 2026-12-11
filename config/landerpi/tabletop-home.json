@@ -1,0 +1,303 @@
+{
+  "id": "office-tabletop-home",
+  "revision": 8,
+  "units": "m",
+  "status": "photo_estimate_pending_calibration",
+  "table": {
+    "width": 1.2,
+    "length": 3.6,
+    "dimensions_source": "user_measured",
+    "edge_inset": 0.05
+  },
+  "coordinates": {
+    "origin": "靠拍摄者的左侧桌角",
+    "x": "朝照片右侧",
+    "y": "沿桌长朝显示器和客厅"
+  },
+  "geometry_source": "single_oblique_photo_estimate",
+  "geometry_confirmed": false,
+  "localization": {
+    "status": "manually_initialized",
+    "method": "user_declared_room_entrance",
+    "anchor_room": "near_zone",
+    "anchor_description": "卧室 2 门口，面向客厅",
+    "robot_pose": {
+      "position_m": [
+        0.265,
+        0.8172
+      ],
+      "heading_from_table_y_deg": 0
+    },
+    "metric_position_source": "estimated_room_approach_and_corridor_center",
+    "heading_source": "user_confirmed",
+    "tracking_active": false,
+    "position_error_m": null
+  },
+  "robot_envelope": {
+    "body_length_m": 0.22,
+    "body_width_m": 0.18,
+    "dimensions_source": "user_measured",
+    "margin": 0.04,
+    "margin_source": "provisional_planning_allowance",
+    "carrying_extension_m": {
+      "side": 0,
+      "front": 0,
+      "rear": 0
+    },
+    "status": "body_measured_extension_ignored_by_user",
+    "carrying_extension_source": "user_instructed_negligible"
+  },
+  "corridor": {
+    "bounds": [
+      0.05,
+      0,
+      0.48,
+      2.37
+    ],
+    "name": "上方纵向过道",
+    "width_m": 0.43,
+    "width_source": "user_measured",
+    "position_source": "photo_estimate",
+    "length_m": 2.37,
+    "length_source": "user_measured",
+    "length_reference": "从桌面近端左边缘到客厅门口",
+    "longitudinal_start_m": 0,
+    "longitudinal_end_m": 2.37
+  },
+  "rooms": [
+    {
+      "id": "living_room",
+      "name": "客厅",
+      "name_confirmed": true,
+      "bounds": [
+        0.05,
+        2.37,
+        1.15,
+        3.55
+      ],
+      "entrance": [
+        0.065,
+        2.37,
+        0.465,
+        2.37
+      ],
+      "approach": [
+        0.265,
+        2.47
+      ],
+      "handover_confirmed": false,
+      "entrance_width_m": 0.4,
+      "entrance_width_source": "user_measured",
+      "entrance_position_confirmed": false,
+      "name_source": "user_annotated_map",
+      "entrance_location_source": "user_marked_map_metric_position_estimated",
+      "entrance_longitudinal_position_source": "user_measured_2.37m_from_table_near_edge"
+    },
+    {
+      "id": "near_zone",
+      "name": "卧室 2",
+      "name_confirmed": true,
+      "bounds": [
+        0.48,
+        0.1471,
+        1.15,
+        1.0624
+      ],
+      "entrance": [
+        0.48,
+        0.6172,
+        0.48,
+        1.0172
+      ],
+      "approach": [
+        0.265,
+        0.8172
+      ],
+      "handover_confirmed": false,
+      "entrance_width_m": 0.4,
+      "entrance_width_source": "user_measured",
+      "entrance_position_confirmed": false,
+      "name_source": "user_annotated_map",
+      "entrance_location_source": "annotation_proportions_rescaled_to_measured_corridor_length"
+    },
+    {
+      "id": "middle_zone",
+      "name": "卫生间",
+      "name_confirmed": true,
+      "bounds": [
+        0.48,
+        1.185,
+        1.15,
+        1.7691
+      ],
+      "entrance": [
+        0.48,
+        1.3691,
+        0.48,
+        1.7691
+      ],
+      "approach": [
+        0.265,
+        1.5691
+      ],
+      "handover_confirmed": false,
+      "entrance_width_m": 0.4,
+      "entrance_width_source": "user_measured",
+      "entrance_position_confirmed": false,
+      "name_source": "user_annotated_map",
+      "entrance_location_source": "annotation_proportions_rescaled_to_measured_corridor_length"
+    },
+    {
+      "id": "far_zone",
+      "name": "卧室 1",
+      "name_confirmed": true,
+      "bounds": [
+        0.48,
+        1.8388,
+        1.15,
+        2.3412
+      ],
+      "entrance": [
+        0.48,
+        1.9412,
+        0.48,
+        2.3412
+      ],
+      "approach": [
+        0.265,
+        2.1412
+      ],
+      "handover_confirmed": false,
+      "entrance_width_m": 0.4,
+      "entrance_width_source": "user_measured",
+      "entrance_position_confirmed": false,
+      "name_source": "user_annotated_map",
+      "entrance_location_source": "annotation_proportions_rescaled_to_measured_corridor_length"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "near_devices",
+      "name": "插排、胶带、摄像头与线缆",
+      "bounds": [
+        0.6,
+        0.1798,
+        1.15,
+        1.0624
+      ],
+      "source": "photo_estimate_rescaled_to_measured_corridor_length"
+    },
+    {
+      "id": "middle_toys",
+      "name": "玩具与另一台机械臂",
+      "bounds": [
+        0.6,
+        1.185,
+        1.15,
+        1.7326
+      ],
+      "source": "photo_estimate_rescaled_to_measured_corridor_length"
+    },
+    {
+      "id": "far_devices",
+      "name": "远端设备与线缆",
+      "bounds": [
+        0.63,
+        1.8633,
+        1.15,
+        2.3128
+      ],
+      "source": "photo_estimate_rescaled_to_measured_corridor_length"
+    },
+    {
+      "id": "living_devices",
+      "name": "显示器底座及后方设备",
+      "bounds": [
+        0.08,
+        3.3,
+        1.15,
+        3.55
+      ],
+      "source": "photo_estimate"
+    },
+    {
+      "id": "loose_cables",
+      "name": "机械臂旁伸入过道的散线（需复核）",
+      "bounds": [
+        0.5,
+        0.9643,
+        0.65,
+        1.4465
+      ],
+      "source": "photo_estimate_rescaled_to_measured_corridor_length"
+    }
+  ],
+  "sightings": [
+    {
+      "color": "red",
+      "region": "living_room_entrance",
+      "source": "user_observed",
+      "position": null
+    },
+    {
+      "color": "green",
+      "region": "living_room_entrance",
+      "source": "user_observed",
+      "position": null
+    }
+  ],
+  "calibration_required": [
+    "三个侧面房间入口、取放区的实测位置及朝向（客厅入口距桌边237cm、入口宽40cm、过道宽43cm已实测）",
+    "按卧室2入口锚点校准里程计或视觉定位及误差",
+    "入口锚点沿桌长的实测坐标与横向位置（朝向已由用户确认）",
+    "照片中的线缆和设备边界现场复核"
+  ],
+  "robot_observation": {
+    "region": "near_zone_entrance",
+    "source": "user_current_confirmation",
+    "position_m": [
+      0.265,
+      0.8172
+    ],
+    "heading_from_table_y_deg": 0,
+    "localized": false
+  },
+  "navigation_executor": "not_connected",
+  "display_orientation": {
+    "corridor": "top",
+    "rooms": "bottom",
+    "near_end": "left",
+    "living_room_end": "right"
+  },
+  "physical_trial": {
+    "preparation": "user_managed",
+    "agent_confirmation_required": false
+  },
+  "navigation_policy": {
+    "mode": "vision_guided_closed_loop",
+    "map_role": "semantic_rooms_and_spatial_constraints",
+    "metric_geometry_role": "estimated_route_and_edge_limits",
+    "localization_observations": [
+      "current_fresh_camera_image",
+      "visible_room_boundaries_and_openings",
+      "known_landmarks",
+      "odometry_for_short_step_progress"
+    ],
+    "max_translation_step_m": 0.05,
+    "observe_after_every_motion": true,
+    "arrival_requires_visual_confirmation": true,
+    "departure_checks": [
+      "confirm_current_room_or_entrance",
+      "identify_corridor_and_next_opening",
+      "check_traversable_surface_and_obstacles"
+    ],
+    "stop_conditions": [
+      "uncertain_position_or_boundary",
+      "target_or_opening_lost",
+      "camera_or_depth_unavailable",
+      "obstacle_or_table_edge",
+      "no_visual_progress"
+    ],
+    "execution_status": "requirements_registered_controller_not_connected"
+  }
+}

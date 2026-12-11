@@ -1,0 +1,5 @@
+# Runtime used for encrypted protocol verification on Python 3.12.13.
+cryptography==50.0.2
+websockets==17.4
+# websockets uses the Mac's configured SOCKS proxy on real connections.
+python-socks[asyncio]==3.2.1

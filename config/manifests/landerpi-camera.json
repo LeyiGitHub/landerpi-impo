@@ -1,0 +1,302 @@
+{
+  "product": "7ab58ba7-dd87-4311-a4eb-175b6df7a21b",
+  "minFirmware": "0.2.0",
+  "systemPrompt": "LanderPi 小车是一台带机械臂相机的四轮机器人。用户说让小车看看前面、查看小车视野或拍张照片时，请调用这台 LanderPi 的 camera.capture，一次取一张当前照片。打开返回的图像，在当前对话展示给用户；按实际画面回答。取图失败时告知原因。 小车在平地通过短距离前进和转向搜寻物体。按用户的停止要求立即调用 motion.stop。每个动作后观察新画面，绕开电线、边缘、障碍和人。 用户要求明确的方向、距离或角度且运动空间可见时，直接按完整指令执行，不要自行缩成多次试探动作，也不要重复征求同一动作许可。未指定幅度时，motion.move 默认前进或横移12厘米、转向45度、后退6厘米。查看环境才使用 motion.observe 的小步观察。动作完成后再观察；车端实时防撞和停止始终有效。",
+  "commands": [
+    {
+      "name": "camera.capture",
+      "description": "拍摄并返回 LanderPi 机械臂上 Aurora 930 相机当前视野的 JPEG。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "motion.status",
+      "description": "读取底盘、雷达、机械臂和夹取状态。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "motion.observe",
+      "description": "向左或右转约20度，或向前低速行驶约6厘米，再拍一张新图。执行前确认平地和运动空间。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "forward"
+            ]
+          }
+        },
+        "required": [
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "motion.stop",
+      "description": "立即发送底盘停止并取消后续机械臂动作。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "block.find",
+      "description": "视觉查找单个指定色块。当前视野找不到时向左分步转向搜索，最多8步。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "enum": [
+              "red",
+              "green",
+              "blue"
+            ]
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "block.pick",
+      "description": "连续完成指定颜色套件方块的定位、接近、夹取和抬起，最长90秒。根据每次新深度测量自适应接近：远处单步最多10cm，近处最多2.5cm；每步后重测，预留下爪和抬起时间。未下爪且目标局部遮挡或深度不足时，车端会保持底盘静止，最多换两个观察角度重新测量。返回是否尝试闭爪、视角调整记录和夹持结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string",
+            "enum": [
+              "red",
+              "green",
+              "blue"
+            ]
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arm.place",
+      "description": "在车前放下上一次夹取的物品，需要空闲放置空间。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "motion.move",
+      "description": "以车头为基准向前、后、左、右平移，或原地左转、右转。按低速运行时间估算距离和角度，遇障停车。返回所请求的方向和幅度。 后退无需现场确认。扫描新鲜但后方无有效回波时允许单次最多 6 厘米后退；有回波时按真实近障判断。无回波表示距离未知。 明确的移动请求优先用此命令一次执行所需幅度，不要替换成多次 motion.observe。默认前进或横移12厘米、转向45度、后退6厘米。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "forward",
+              "backward",
+              "turn_left",
+              "turn_right",
+              "strafe_left",
+              "strafe_right"
+            ]
+          },
+          "distance_cm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "仅平移使用，前进和横移默认 12 厘米，后退默认 6 厘米；用户指定距离时直接使用该距离。"
+          },
+          "angle_deg": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "description": "仅转向使用，默认 45 度；用户指定角度时直接使用该角度，最多 90 度。"
+          },
+          "rear_path_confirmed": {
+            "type": "boolean",
+            "description": "兼容旧调用的后退参数，当前无需现场确认；传 true 或 false 均不改变后退策略。"
+          }
+        },
+        "required": [
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "block.select",
+      "description": "在当前同步彩色和深度画面中自动选择一个可定位的套件方块。优先选择已在夹取窗口内的目标，再按到机械臂基座的水平距离从近到远排序。返回颜色、候选列表及排除原因。只观察。 返回的 base_xyz_mm 和 planar_distance_mm 是机械臂基座坐标，供选择目标；选中后的下一步为 block.pick，由车端对准和接近。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "voice.status",
+      "description": "查询 WonderEcho Pro 唤醒监听、USB 声卡、当前语音阶段和最近一次语音对话结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.say",
+      "description": "让小车通过 WonderEcho Pro 播报指定短句，返回 USB 播放结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tabletop.map",
+      "description": "读取 3.6×1.2 米桌面的房间、过道、设备和线缆占用区及校准状态。只有桌面总尺寸来自实测，区域坐标目前是照片估算。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "transport.plan",
+      "description": "生成跨房间搬运任务的路线预演。source 与 destination 为地图房间 ID，color 为方块颜色。返回持物轮廓下的路径、步骤和阻塞条件。当前定位及入口尚待校准，execution_ready=false，保持小车静止。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "living_room",
+              "near_zone",
+              "middle_zone",
+              "far_zone"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "living_room",
+              "near_zone",
+              "middle_zone",
+              "far_zone"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "red",
+              "green",
+              "blue"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "destination",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "motion.dance",
+      "description": "直接表演约18秒的十六拍蹦迪舞，空爪或持物均可。开场高举机械臂，随后按节拍屈伸起伏、左右摆臂翻腕，最后收回原厂 init 初始姿态，保留当前夹持。轮子每拍原地转约5度，平移指令为零。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arm.reset",
+      "description": "将机械臂和夹爪整体收回原厂 init 初始姿态，仅移动机械臂，底盘不动。保留夹爪当前开合与夹持状态，不松物。反馈实际舵机位置及是否完成复位。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": [],
+  "scenarios": [
+    {
+      "name": "移动寻物",
+      "when": "用户要求小车寻找一个物体",
+      "instructions": "彩色方块用 block.find；其他物体先 camera.capture，再根据画面用 motion.observe 逐步转向或向前，每步观察新图。找到就停止搜索，六步内没有找到就报告已查看的范围。若目标不唯一或遇障则停止。"
+    },
+    {
+      "name": "夹取色块",
+      "when": "用户要求夹起红、绿或蓝色方块",
+      "instructions": "已看见用户指定颜色的方块时直接调用 block.pick，由车端完成接近。不要先用 motion.observe 或 motion.move 逐次逼近到夹取窗口；方块位于 180～230 毫米也可以调用 block.pick。block.select 的距离是机械臂基座水平距离，不能当成车头或相机到方块的距离。用户要求夹取单个指定色块时调用 block.pick。方块在画面边缘或局部被遮挡时也可调用，车端负责下爪前的换视角和复测。下探时车端按可见边缘及先前测得的大小校准落点；alignment_stopped_before_close 表示近距离校准停止、尚未闭爪。target_not_resolved_at_jaws 表示当前轮廓不足，multiple_matching_blocks_at_jaws 才表示多个同色候选。按实际原因反馈。not_localized_before_grasp 表示尚未闭爪，报告已尝试的视角和实际原因，拍新图后与用户决定是否移车或调整方块，勿循环调用。grip_unconfirmed、grip_resistance_after_lift 或 grip_already_pending 时检查 motion.status 和 camera.capture，保持夹爪状态，勿自动重夹。block_lift_verified 可报告已夹起，block_remains_on_surface 应报告未夹起。遇障、目标不唯一或用户要求停止时结束动作。"
+    },
+    {
+      "name": "底盘移动",
+      "when": "用户直接控制底盘前进、后退、左转、右转、左移、右移或停止",
+      "instructions": "调用 motion.move。区分原地转向 turn_left/turn_right 和保持车头朝向的 strafe_left/strafe_right。平移传 distance_cm，转向传 angle_deg，未指定时使用默认值。用户要求停止时调用 motion.stop。后退无需现场确认，也无需 rear_path_confirmed 参数。雷达扫描新鲜而后方无回波时允许单次最多 6 厘米后退，按用户明确的后退请求执行，勿自动连续拼接。无回波的物理含义是后方距离未知，应如实回复。有效回波检测到近障、扫描过期或用户要求停止时结束动作。水平雷达不能判断桌沿和台阶。 clearance_m 是从雷达原点量到障碍的距离，不能当成车尾净空或可移动距离。近障拦截由 rear_stop_distance_m 阈值决定，不能建议把退车距离改得比 clearance_m 小来绕过。rear_motion_allowed 表示车端当前是否允许后退。 用户明确要求转90度或移动某距离时，直接传该幅度，不要自行拆成多个小角度或小距离。未指定幅度时，前进或横移默认12厘米、转向45度、后退6厘米。motion_allowed 和 stop_distances_m 给出各方向当前是否允许运动及雷达距离阈值；转向使用 clearance_m.turn（全周最小有效距离），不能只看 clearance_m.right 或 left。motion_status_after_stop 是停止后的新读数，不是触发停车瞬间的读数。近回波来源未经验证时，只报告检测到近回波，勿仅凭照片断言即将碰撞，也不要把它当作已确认的车体反射而忽略。遇拦截后读取一次 motion.status，说明实际被拦方向和扫描状态；不要原样重复被拦动作，也不要更换命令绕过拦截。 返回 guard_stop 时，以其中的 direction、cause、scan_analysis.nearest_returns 和扫描时间解释本次停车。guard_stop 是触发停车的快照；motion_status_after_stop 是之后的读数；motion.status.last_guard_stop 是历史最近一次停车，不能当作当前仍受阻的证明。cause 为 near_return 只表示检测到近回波，source_verified=false 表示回波来源尚未核实；scan_stale 表示扫描过期，insufficient_scan_returns 表示该方向有效测点不足。requested_velocity 是请求速度，不是实测速度。"
+    },
+    {
+      "name": "自动选物",
+      "when": "用户想让小车从当前看到的方块中自己选一个，或要求任选一块夹起",
+      "instructions": "调用 block.select，反馈 selected_color、选择理由和可用候选。仅要求选物时到此结束。用户要求抓取时，若选到了且 grip_pending 为 false，调用 block.pick 并传入选中的颜色，按夹取结果回复。如未选到，报告跳过原因。 选中候选且用户要求夹取时直接调用 block.pick(selected_color)，让车端自行接近；不要在 block.select 和 block.pick 之间额外发前进动作。"
+    },
+    {
+      "name": "小车语音",
+      "when": "用户要求小车播报一句话，或通过小车语音盒与 IMPO 对话",
+      "instructions": "用户从聊天界面明确要求小车播报时，调用 speaker.say 一次。通过 LanderPi 麦克风发来的语音消息由小车自动播放最终回复，请给出简短、适合朗读的回答，避免重复调用 speaker.say。用户仅要求查询语音状态时调用 voice.status。"
+    },
+    {
+      "name": "桌面家庭搬运",
+      "when": "用户要求在桌面客厅或其他房间间搬运物品，或查看桌面地图",
+      "instructions": "先读取 tabletop.map。按用户确认的名称映射，客厅=living_room，卧室2=near_zone，卫生间=middle_zone，卧室1=far_zone。上方是宽43cm过道，下方三处蓝色门口净宽均40cm。入口所在区域已确认，精确坐标仍待校准。transport.plan 仅进行计算预演。地图坐标以近端左桌角为原点，不可直接当机械臂坐标或开环移动距离。execution_ready=false 或 blockers 非空时报告待校准事项，禁止将 waypoints 拼接为开环动作。 实际搬运采用视觉闭环。地图用于表达房间关系、路线约束和目标。移动前先 camera.capture 读取当前画面，理解房间边界、门口缺口、地标、线缆及桌沿，必要时结合深度和雷达确认可行驶空间；每个短动作后重新拍照检查进展与定位，平移单步最多5cm。目的地到达须根据现场视觉证据确认。视觉判断不确定、目标丢失、没有可见进展或相机深度故障时停止。当前尚未连接房间导航执行器，模型预演应如实报告未达到实车自动导航条件。"
+    },
+    {
+      "name": "小车跳舞",
+      "when": "用户让 LanderPi 跳舞、蹦迪、高举手臂跳舞或用手臂和轮子表演",
+      "instructions": "直接调用 motion.dance 一次。空爪、持物或夹持状态未知时均可跳。跳舞前无需拍照、定位、查询夹爪或请求确认，保持当前夹持。用户喊停时调用 motion.stop；车端报告中断时按实际结果反馈。"
+    },
+    {
+      "name": "机械臂复位",
+      "when": "用户要求小车爪子复位、机械臂归位、收起夹爪、收回原始位置或恢复初始姿态",
+      "instructions": "调用 arm.reset 一次，不用 motion.dance 或抓取初始化代替。持物时由车端保持夹持，勿先调用 arm.place。arm_reset_completed 且 arm_pose_verified=true 才报告归位成功；arm_reset_unconfirmed 表示反馈未到位，不得报告完成。"
+    }
+  ]
+}

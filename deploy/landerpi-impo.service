@@ -1,0 +1,21 @@
+[Unit]
+Description=LanderPi IMPO camera, motion and voice gadget
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=landerpi-impo
+SupplementaryGroups=audio dialout
+StateDirectory=landerpi-impo
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/opt/landerpi-impo
+Environment=IMPOGADGET_STATE_DIR=/var/lib/landerpi-impo
+Environment=PYTHONPATH=/opt/landerpi-impo:/opt/landerpi-impo/lib
+ExecStart=/usr/bin/python3 -B -m impo_devices.landerpi
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

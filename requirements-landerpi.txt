@@ -1,0 +1,2 @@
+-r requirements-impo.txt
+Pillow>=10,<13
